@@ -50,7 +50,7 @@ A .NET 9 Razor Pages eCommerce experience showcasing speculative futuristic vehi
 
 ## Admin Access
 
-- Visit `/admin/login` and enter the passphrase `admin`.
+- Visit `/cars` to sign in. A fresh Development database seeds `admin@futurev.com` using the password defined in `FutureV.Data/SeedData.cs`. Other environments use the account already provisioned in their database.
 - Once authenticated you can add, edit, preview, and delete vehicles plus manage multi-angle imagery.
 - Use the **Sign out** button in the admin header to revoke the secure cookie.
 

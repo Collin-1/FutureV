@@ -1,3 +1,4 @@
+using FutureV.Controllers;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 
@@ -33,7 +34,9 @@ public class AccountController : Controller
             var result = await _signInManager.PasswordSignInAsync(email, password, isPersistent: false, lockoutOnFailure: false);
             if (result.Succeeded)
             {
-                return LocalRedirect(returnUrl ?? "/");
+                return Url.IsLocalUrl(returnUrl)
+                    ? LocalRedirect(returnUrl!)
+                    : RedirectToAction(nameof(CarsController.Index), "Cars");
             }
             else
             {

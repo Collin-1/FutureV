@@ -28,6 +28,24 @@ public class CarRepository : ICarRepository
             .FirstOrDefaultAsync(c => c.Id == id);
     }
 
+    public Task<CarImage?> GetImageAsync(int id)
+    {
+        return _context.CarImages.AsNoTracking().FirstOrDefaultAsync(image => image.Id == id);
+    }
+
+    public Task<List<Car>> GetSimilarAsync(Car car)
+    {
+        return _context.Cars
+            .AsNoTracking()
+            .Where(candidate => candidate.Id != car.Id)
+            .OrderBy(candidate => Math.Abs(candidate.RangePerCharge - car.RangePerCharge))
+            .ThenBy(candidate => Math.Abs(candidate.BasePrice - car.BasePrice))
+            .ThenBy(candidate => candidate.Id)
+            .Take(3)
+            .Include(candidate => candidate.Images.OrderBy(image => image.Id).Take(1))
+            .ToListAsync();
+    }
+
     public async Task AddAsync(Car car)
     {
         await _context.Cars.AddAsync(car);

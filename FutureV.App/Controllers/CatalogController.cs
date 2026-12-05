@@ -49,7 +49,8 @@ public class CatalogController : Controller
             return NotFound();
         }
 
-        return View(car);
+        var similarVehicles = await _repository.GetSimilarAsync(car);
+        return View(new VehicleDetailsViewModel(car, similarVehicles));
     }
 
 }
