@@ -1,3 +1,8 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"] as string;
+    var action = ViewContext.RouteData.Values["action"] as string;
+    var isAdmin = controller is "Cars" or "Account";
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,14 +14,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/FutureV.styles.css" asp-append-version="true" />
 </head>
-<body class="fv-body d-flex flex-column min-vh-100">
+<body class="fv-body d-flex flex-column min-vh-100 @(isAdmin ? "fv-admin" : null)" data-bs-theme="dark">
     <header class="fv-header">
         <nav class="navbar navbar-expand-lg fv-navbar" aria-label="Primary">
             <div class="container fv-navbar__inner">
                 <a class="navbar-brand fv-logo" asp-controller="Home" asp-action="Index" aria-label="FutureV home">
-                    <img src="~/Images/logo.png" alt="FutureV logo" class="fv-logo__image" />
+                    <img src="~/Images/logo.png" alt="" class="fv-logo__image" />
+                    <span>FutureV</span>
                 </a>
                 
                 <button class="navbar-toggler fv-navbar__toggler" type="button" data-bs-toggle="collapse" data-bs-target="#futurevNav" aria-controls="futurevNav"
@@ -25,11 +30,11 @@
                 </button>
                 <div class="collapse navbar-collapse fv-navbar__menu" id="futurevNav">
                     <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-4">
-                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Catalog" asp-action="Index">Fleet</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Discover" asp-action="Index">Design</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Arriving" asp-action="Index">Coming Soon</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Contact">Contact</a></li>
+                        <li class="nav-item"><a class="nav-link" aria-current="@(controller == "Home" && action == "Index" ? "page" : null)" asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" aria-current="@(controller == "Catalog" ? action == "Index" ? "page" : "location" : null)" asp-controller="Catalog" asp-action="Index">Fleet</a></li>
+                        <li class="nav-item"><a class="nav-link" aria-current="@(controller == "Discover" ? "page" : null)" asp-controller="Discover" asp-action="Index">Design</a></li>
+                        <li class="nav-item"><a class="nav-link" aria-current="@(controller == "Arriving" ? "page" : null)" asp-controller="Arriving" asp-action="Index">Coming Soon</a></li>
+                        <li class="nav-item"><a class="nav-link" aria-current="@(controller == "Home" && action == "Contact" ? "page" : null)" asp-controller="Home" asp-action="Contact">Contact</a></li>
                     </ul>
                     <div class="fv-navbar__cta mt-4 mt-lg-0">
                         <a class="btn fv-btn-outline" asp-controller="Cars" asp-action="Index">Admin</a>
@@ -43,16 +48,32 @@
         @RenderBody()
     </main>
 
-    <footer class="fv-footer mt-5">
-        <div class="container fv-footer__inner">
-            <span>&copy; @DateTime.UtcNow.Year FutureV Labs</span>
-            <span class="fv-footer__tagline">Luxury mobility, redesigned for the next decade.</span>
+    <footer class="fv-footer">
+        <div class="container">
+            <div class="fv-footer__inner">
+                <a class="fv-footer__brand" asp-controller="Home" asp-action="Index">FutureV</a>
+                <nav aria-labelledby="footer-explore">
+                    <h2 id="footer-explore">Explore</h2>
+                    <div class="fv-footer__links">
+                        <a asp-controller="Catalog" asp-action="Index">Catalog</a>
+                        <a asp-controller="Discover" asp-action="Index">Discover</a>
+                        <a asp-controller="Arriving" asp-action="Index">Arriving</a>
+                    </div>
+                </nav>
+                <nav aria-labelledby="footer-information">
+                    <h2 id="footer-information">Information</h2>
+                    <div class="fv-footer__links">
+                        <a asp-controller="Home" asp-action="Contact">Contact</a>
+                        <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+                    </div>
+                </nav>
+            </div>
+            <p class="fv-footer__copyright">&copy; @DateTime.UtcNow.Year FutureV Labs</p>
         </div>
     </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>

@@ -1,147 +1,130 @@
-@using System.Linq
-@model FutureV.Core.Entities.Car
+@model FutureV.ViewModels.VehicleDetailsViewModel
 @{
-    if (Model is not null)
-    {
-        ViewData["Title"] = Model.Name;
-    }
-}
+    var car = Model.Vehicle;
+    ViewData["Title"] = car.Name;
 
-@if (Model is null)
-{
-    <section class="container py-5">
-        <div class="alert alert-warning">Vehicle not found.</div>
-    </section>
-    return;
-}
-
-@{
-    var imageChoices = Model.Images
+    var imageChoices = car.Images
         .OrderBy(image => image.Id)
         .Select(image => new
         {
             Source = image.GetImageSource(),
-            Angle = string.IsNullOrWhiteSpace(image.ViewAngle) ? "Angle" : image.ViewAngle,
-            Alt = string.IsNullOrWhiteSpace(image.Description) ? $"{Model.Name} {image.ViewAngle}" : image.Description
+            Angle = string.IsNullOrWhiteSpace(image.ViewAngle) ? "Vehicle view" : image.ViewAngle.Trim(),
+            Caption = image.Description?.Trim()
         })
         .Where(image => !string.IsNullOrWhiteSpace(image.Source))
         .ToList();
     var primaryImage = imageChoices.FirstOrDefault();
 }
 
-<section class="fv-section pt-5">
-    <div class="container">
-        <div class="fv-page-header">
-            <div>
-                <p class="fv-section__title">Vehicle detail</p>
-                <h1 class="fv-title-xl">@Model.Name</h1>
-                @if (!string.IsNullOrWhiteSpace(Model.Tagline))
+<section class="container fv-vehicle">
+    <a class="fv-vehicle__back" asp-controller="Catalog" asp-action="Index">← Back to catalog</a>
+
+    <div class="fv-detail-page">
+        <section class="fv-detail-page__panel" aria-labelledby="vehicle-title">
+            <h1 id="vehicle-title">@car.Name</h1>
+            @if (!string.IsNullOrWhiteSpace(car.Tagline))
+            {
+                <p class="fv-vehicle__tagline">@car.Tagline</p>
+            }
+
+            <div class="fv-detail-page__actions">
+                <strong>@car.BasePrice.ToString("C0")</strong>
+                <a class="fv-btn" asp-controller="Home" asp-action="Contact" asp-route-car="@car.Name">Request prototype</a>
+            </div>
+
+            <dl class="fv-vehicle__specs">
+                <div><dt>Range</dt><dd>@car.RangePerCharge km</dd></div>
+                <div><dt>Top speed</dt><dd>@car.TopSpeed km/h</dd></div>
+                <div><dt>0-60 mph</dt><dd>@car.ZeroToSixty s</dd></div>
+                <div><dt>Fast charge</dt><dd>@car.FastChargeMinutes min</dd></div>
+                <div><dt>Seating</dt><dd>@car.SeatingCapacity</dd></div>
+                <div><dt>Release year</dt><dd>@car.ReleaseYear</dd></div>
+            </dl>
+
+            @if (!string.IsNullOrWhiteSpace(car.Narrative))
+            {
+                <section class="fv-vehicle__concept" aria-labelledby="vehicle-concept">
+                    <h2 id="vehicle-concept">The concept</h2>
+                    <p>@car.Narrative</p>
+                </section>
+            }
+
+            <section class="fv-vehicle__technology" aria-labelledby="vehicle-technology">
+                <h2 id="vehicle-technology">Technology</h2>
+                <ul>
+                    <li>@car.AutonomyLevel</li>
+                    <li>@car.DriveType</li>
+                    <li>@car.EnergySystem</li>
+                    <li>@car.PowerOutput</li>
+                </ul>
+            </section>
+        </section>
+
+        @if (primaryImage is not null)
+        {
+            <div class="fv-detail-page__viewer">
+                <div class="fv-detail-page__frame">
+                    <img src="@primaryImage.Source" alt="@primaryImage.Angle view of @car.Name" />
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (imageChoices.Count > 1)
+    {
+        <section class="fv-vehicle__design" aria-labelledby="vehicle-design">
+            <h2 id="vehicle-design">Design details</h2>
+            <div class="fv-vehicle__design-grid">
+                @foreach (var image in imageChoices)
                 {
-                    <p class="fv-page__lead">@Model.Tagline</p>
+                    var alt = $"{image.Angle} view of {car.Name}";
+                    <figure class="fv-vehicle__design-photo">
+                        <img src="@image.Source" alt="@alt" loading="lazy" decoding="async" />
+                        <figcaption>
+                            <h3>@image.Angle</h3>
+                            @if (!string.IsNullOrWhiteSpace(image.Caption)
+                                && !string.Equals(image.Caption, alt, StringComparison.OrdinalIgnoreCase)
+                                && !image.Caption.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                                && !image.Caption.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                            {
+                                <p>@image.Caption</p>
+                            }
+                        </figcaption>
+                    </figure>
                 }
             </div>
-            <div class="fv-detail-meta">
-                <span>@Model.AutonomyLevel</span>
-                <span>@Model.DriveType</span>
-                <span>@Model.EnergySystem</span>
+        </section>
+    }
+
+    @if (Model.SimilarVehicles.Count > 0)
+    {
+        <section class="fv-vehicle__related" aria-labelledby="similar-vehicles">
+            <div class="fv-vehicle__related-heading">
+                <h2 id="similar-vehicles">Similar concepts</h2>
+                <a asp-controller="Catalog" asp-action="Index">Browse the full fleet →</a>
             </div>
-        </div>
-
-        <div class="fv-detail-page">
-            <div class="fv-detail-page__viewer fv-pane">
-                <div class="fv-detail-page__stage">
-                    <div class="fv-detail-page__frame">
-                        @if (primaryImage is not null)
-                        {
-                            <img src="@primaryImage.Source" alt="@primaryImage.Alt" data-detail-carousel-main />
-                        }
-                    </div>
-
-                    @if (imageChoices.Count > 1)
-                    {
-                        <div class="fv-detail-page__thumbs" data-detail-carousel>
-                            @foreach (var image in imageChoices)
+            <div class="fv-vehicle__related-grid">
+                @foreach (var related in Model.SimilarVehicles)
+                {
+                    var cover = related.Images.FirstOrDefault()?.GetImageSource();
+                    <article class="fv-card fv-vehicle__related-card">
+                        <a asp-controller="Catalog" asp-action="Details" asp-route-id="@related.Id" aria-label="Explore @related.Name">
+                            @if (!string.IsNullOrWhiteSpace(cover))
                             {
-                                <button type="button"
-                                        class="fv-detail-page__thumb"
-                                        data-detail-carousel-thumb
-                                        data-image-src="@image.Source"
-                                        data-image-alt="@image.Alt"
-                                        data-image-caption="@image.Angle"
-                                        aria-pressed="@(image == primaryImage ? "true" : "false")">
-                                    <img src="@image.Source" alt="@image.Angle" />
-                                    <span>@image.Angle</span>
-                                </button>
+                                <div class="fv-card__visual">
+                                    <img src="@cover" alt="" loading="lazy" decoding="async" />
+                                </div>
                             }
-                        </div>
-                    }
-                </div>
-
-                <div class="fv-detail-page__strip">
-                    <div class="fv-detail-page__chip"><span>Drive</span><strong>@Model.DriveType</strong></div>
-                    <div class="fv-detail-page__chip"><span>Range</span><strong>@Model.RangePerCharge km</strong></div>
-                    <div class="fv-detail-page__chip"><span>Seats</span><strong>@Model.SeatingCapacity</strong></div>
-                    <div class="fv-detail-page__chip"><span>Year</span><strong>@Model.ReleaseYear</strong></div>
-                </div>
-
-                <div class="fv-detail-page__specs fv-pane">
-                    <div class="fv-pane__title">Specifications</div>
-                    <details open>
-                        <summary>Performance</summary>
-                        <div class="fv-detail-page__spec-grid">
-                            <div><span>0-60 mph</span><strong>@Model.ZeroToSixty s</strong></div>
-                            <div><span>Top speed</span><strong>@Model.TopSpeed km/h</strong></div>
-                            <div><span>Fast charge</span><strong>@Model.FastChargeMinutes min</strong></div>
-                            <div><span>Power</span><strong>@Model.PowerOutput</strong></div>
-                        </div>
-                    </details>
-                    <details>
-                        <summary>Technology</summary>
-                        <div class="fv-detail-page__spec-copy">@Model.AutonomyLevel with @Model.EnergySystem for a calmer, longer-range drive.</div>
-                    </details>
-                    <details>
-                        <summary>Overview</summary>
-                        <div class="fv-detail-page__spec-copy">@Model.Narrative</div>
-                    </details>
-                </div>
+                            <div class="fv-card__body">
+                                <h3 class="fv-card__title">@related.Name</h3>
+                                <p class="fv-price">@related.BasePrice.ToString("C0")</p>
+                                <p class="fv-card__desc">@related.RangePerCharge km range · @related.SeatingCapacity seats</p>
+                                <span>Explore model →</span>
+                            </div>
+                        </a>
+                    </article>
+                }
             </div>
-
-            <aside class="fv-detail-page__panel fv-pane fv-pane--dark">
-                <div>
-                    <div class="fv-section__title">@Model.Name</div>
-                    <h2 class="fv-title-lg mb-2">@Model.Tagline</h2>
-                    <p class="fv-page__lead mb-0">A cleaner presentation with the image first, the trim rail beside it, and the details kept secondary.</p>
-                </div>
-
-                <div class="fv-detail-page__price">
-                    <span>Cash price</span>
-                    <strong>@Model.BasePrice.ToString("C0")</strong>
-                </div>
-
-                <div class="fv-detail-page__actions">
-                    <a class="fv-btn" asp-controller="Home" asp-action="Contact" asp-route-car="@Model.Name">Request details</a>
-                    <a class="fv-btn-outline" asp-controller="Catalog" asp-action="Index">Back to fleet</a>
-                </div>
-
-                <div class="fv-detail-page__list">
-                    <div class="fv-detail-shell__stat">
-                        <span class="fv-detail-shell__stat-label">Autonomy</span>
-                        <span class="fv-detail-shell__stat-value">@Model.AutonomyLevel</span>
-                    </div>
-                    <div class="fv-detail-shell__stat">
-                        <span class="fv-detail-shell__stat-label">Energy</span>
-                        <span class="fv-detail-shell__stat-value">@Model.EnergySystem</span>
-                    </div>
-                    <div class="fv-detail-shell__stat">
-                        <span class="fv-detail-shell__stat-label">Drive</span>
-                        <span class="fv-detail-shell__stat-value">@Model.DriveType</span>
-                    </div>
-                    <div class="fv-detail-shell__stat">
-                        <span class="fv-detail-shell__stat-label">Range</span>
-                        <span class="fv-detail-shell__stat-value">@Model.RangePerCharge km</span>
-                    </div>
-                </div>
-            </aside>
-        </div>
-    </div>
+        </section>
+    }
 </section>

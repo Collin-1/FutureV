@@ -7,8 +7,7 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
             <div>
-                <div class="fv-section__title">Admin deck</div>
-                <h1 class="fv-title-lg mb-0">Fleet forge.</h1>
+                <h1 class="fv-title-lg mb-0">Manage fleet</h1>
             </div>
             <div class="d-flex gap-2 flex-wrap">
                 <a class="fv-btn" asp-controller="Cars" asp-action="Create">Add concept</a>
@@ -36,27 +35,44 @@
         {
             <div class="fv-pane p-0 overflow-hidden">
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0" style="--bs-table-bg: transparent; --bs-table-color: var(--fv-text); --bs-table-border-color: var(--fv-line);">
-                        <thead style="background: rgba(255,255,255,0.03);">
+                    <table class="table table-hover fv-admin__table mb-0">
+                        <thead>
                             <tr>
-                                <th class="p-4 text-uppercase fv-table-header" style="font-size: 0.75rem; letter-spacing: 0.1em; font-weight: 600;">Name</th>
-                                <th class="p-4 text-uppercase fv-table-header" style="font-size: 0.75rem; letter-spacing: 0.1em; font-weight: 600;">Tagline</th>
-                                <th class="p-4 text-uppercase fv-table-header" style="font-size: 0.75rem; letter-spacing: 0.1em; font-weight: 600;">Base Price</th>
-                                <th class="p-4 text-uppercase fv-table-header" style="font-size: 0.75rem; letter-spacing: 0.1em; font-weight: 600;">Autonomy</th>
-                                <th class="p-4 text-uppercase fv-table-header" style="font-size: 0.75rem; letter-spacing: 0.1em; font-weight: 600;">Images</th>
-                                <th class="p-4"></th>
+                                <th scope="col" class="fv-table-header">Vehicle</th>
+                                <th scope="col" class="fv-table-header">Tagline</th>
+                                <th scope="col" class="fv-table-header">Base price</th>
+                                <th scope="col" class="fv-table-header">Autonomy</th>
+                                <th scope="col" class="fv-table-header">Images</th>
+                                <th scope="col" class="text-end fv-table-header">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                         @foreach (var car in Model)
                         {
+                            var cover = car.Images.OrderBy(image => image.Id).FirstOrDefault(image =>
+                                image.ImageData is { Length: > 0 } || !string.IsNullOrWhiteSpace(image.ImageUrl));
+                            var previewUrl = cover?.ImageData is { Length: > 0 }
+                                ? Url.Action("ImagePreview", "Cars", new { id = cover.Id })
+                                : cover?.ImageUrl;
                             <tr>
-                                <td class="p-4 align-middle fw-bold">@car.Name</td>
-                                <td class="p-4 align-middle fv-card__desc">@car.Tagline</td>
-                                <td class="p-4 align-middle">@car.BasePrice.ToString("C0")</td>
-                                <td class="p-4 align-middle"><span class="fv-chip">@car.AutonomyLevel</span></td>
-                                <td class="p-4 align-middle">@car.Images.Count</td>
-                                <td class="p-4 align-middle text-end">
+                                <th scope="row">
+                                    <div class="fv-admin__vehicle">
+                                        @if (!string.IsNullOrWhiteSpace(previewUrl))
+                                        {
+                                            <img class="fv-admin__vehicle-thumb" src="@previewUrl" alt="" width="92" height="62" loading="lazy" decoding="async" />
+                                        }
+                                        else
+                                        {
+                                            <span class="fv-admin__vehicle-thumb fv-admin__vehicle-thumb--empty">No photo</span>
+                                        }
+                                        <span>@car.Name</span>
+                                    </div>
+                                </th>
+                                <td class="fv-card__desc">@car.Tagline</td>
+                                <td class="text-nowrap">@car.BasePrice.ToString("C0")</td>
+                                <td><span class="fv-chip">@car.AutonomyLevel</span></td>
+                                <td>@car.Images.Count</td>
+                                <td class="text-end">
                                     <div class="d-flex gap-2 justify-content-end">
                                         <a class="fv-btn-outline py-2 px-3" style="font-size: 0.65rem;" asp-controller="Cars" asp-action="Edit" asp-route-id="@car.Id">Edit</a>
                                         <a class="fv-btn-outline py-2 px-3" style="font-size: 0.65rem;" asp-controller="Catalog" asp-action="Details" asp-route-id="@car.Id">View</a>

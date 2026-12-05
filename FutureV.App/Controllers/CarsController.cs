@@ -3,6 +3,7 @@ using FutureV.Core.Interfaces;
 using FutureV.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Net.Http.Headers;
 
 namespace FutureV.Controllers;
 
@@ -20,6 +21,25 @@ public class CarsController : Controller
     {
         var cars = await _repository.GetAllAsync();
         return View(cars);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> ImagePreview(int id)
+    {
+        var image = await _repository.GetImageAsync(id);
+        if (image?.ImageData is not { Length: > 0 } data)
+        {
+            return NotFound();
+        }
+
+        var contentType = MediaTypeHeaderValue.TryParse(image.ContentType, out var mediaType)
+            && mediaType.MediaType.ToString().StartsWith("image/", StringComparison.OrdinalIgnoreCase)
+                ? mediaType.MediaType.ToString()
+                : "image/png";
+
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        Response.Headers["Content-Security-Policy"] = "sandbox; default-src 'none'";
+        return File(data, contentType);
     }
 
     [HttpGet]
