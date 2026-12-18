@@ -1149,8 +1149,9 @@ a:hover {
 
 .fv-footer__links {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem 1rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
   color: #bcbab7;
   font-size: 0.875rem;
 }
@@ -1182,10 +1183,6 @@ a:hover {
     grid-column: 1 / -1;
   }
 
-  .fv-footer__links {
-    flex-direction: column;
-    align-items: flex-start;
-  }
 }
 
 .fv-section__title {
